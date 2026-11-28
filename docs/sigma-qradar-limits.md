@@ -33,7 +33,10 @@ condition failed inside pySigma ([tool-deps.md](tool-deps.md#pyparsing-upper-bou
   property.
 - **CIDR values** crash backend 0.3.2; the engine works around it and emits
   `INCIDR('10.0.0.0/8', destinationip)`. The AQL is valid; `INCIDR` on `sourceip`
-  was confirmed in the lab run (§4, rule 6).
+  was confirmed in the lab run (§4, rule 6). The same crash hits numeric values
+  of host fields (`DestinationPort: 445`), which the workaround turns into
+  `destinationport=445`. Upstream issue and cause: `docs/tool-deps.md`
+  (CIDR workaround, IBM/pySigma-backend-QRadar-AQL#16).
 - **No correlation rules, no aggregation.** pySigma 0.11 predates Sigma
   correlation rules. "N failed logons from one source in M minutes" (brute
   force), beaconing and volume-based exfiltration cannot be expressed; the

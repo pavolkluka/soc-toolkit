@@ -227,14 +227,24 @@ do:
   mapping is applied to the one module-level dict the backend's pipelines
   share, so the fields pipeline accepts the field and the payload pipeline
   stops degrading it.
-- **CIDR workaround** — backend 0.3.2 crashes on every `|cidr` value
-  (`'SigmaCIDRExpression' object has no attribute 'contains_special'`, in
-  `HostFieldsValueTransformation.apply_value`) although it can render
-  `INCIDR('10.0.0.0/8', destinationip)`. The engine guards that method so
-  non-string values pass through; `--no-cidr-workaround` restores the stock
-  crash. 23 of 51 SigmaHQ `network_connection` rules convert only with the
-  workaround. Issue to be filed upstream (IBM/pySigma-backend-QRadar-AQL);
-  the repository has had no release since 0.3.2.
+- **CIDR workaround** — backend 0.3.2 crashes on every non-string value of
+  a host field (`DestinationIp`, `DestinationPort`, `src_ip`, …), in both
+  the payload and the fields pipeline:
+  `|cidr` values (`'SigmaCIDRExpression' object has no attribute
+  'contains_special'`) and numeric values such as `DestinationPort: 445`
+  (`'SigmaNumber' object has no attribute 'contains_special'`). The cause is
+  `HostFieldsValueTransformation.apply_value`, which calls
+  `val.contains_special()` on values that are not `SigmaString`
+  (`sigma/pipelines/QRadarAQL/QRadarAQL.py`, line 74). The backend itself
+  can render `INCIDR('10.0.0.0/8', destinationip)` and
+  `destinationport=445`. The engine guards that method so non-string values
+  pass through; `--no-cidr-workaround` restores the stock crash. 23 of 51
+  SigmaHQ `network_connection` rules convert only with the workaround.
+  Reported upstream as
+  [IBM/pySigma-backend-QRadar-AQL#16](https://github.com/IBM/pySigma-backend-QRadar-AQL/issues/16)
+  (open, no maintainer response as of 2026-11-28; `main` at `4a03cf1`
+  still has the same line). The repository has had no release since 0.3.2
+  (2024-05-12). Drop the workaround once a release with the fix is pinned.
 
 Before converting, the script runs `sigma_to_aql.py --self-check` (a rule
 with `not` through both pipelines) and exits 2 if that fails — that is the

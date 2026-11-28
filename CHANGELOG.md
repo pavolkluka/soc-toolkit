@@ -173,6 +173,13 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **docs/tool-deps.md**, **docs/sigma-qradar-limits.md**: the backend crash the
+  CIDR workaround covers is not limited to `|cidr`. Numeric host-field values
+  (`DestinationPort: 445`) fail the same way in both pipelines, and the
+  workaround already converts them (`destinationport=445`). Cause documented
+  (`HostFieldsValueTransformation.apply_value`, line 74). "Issue to be filed"
+  replaced by the existing upstream report IBM/pySigma-backend-QRadar-AQL#16
+  (open as of 2026-11-28).
 - **docs/sigma-qradar-limits.md**: §4 records the lab run of 2026-11-07 (six
   rules, one positive case each in the lab, all matched; the failed-logon-source
   rule verified through a control query without its `NOT`) and what it showed:
